@@ -16,7 +16,6 @@ export default async function AvvikListe({
   const { data: registreringer, error } = await supabase
     .from("registreringer")
     .select("id, beskrivelse, opprettet, status, sted")
-    .eq("type", "avvik")
     .order("opprettet", { ascending: false }); // nyeste øverst
 
   return (
@@ -55,7 +54,7 @@ export default async function AvvikListe({
                 </p>
               </div>
               <span className="rounded bg-slate-100 px-2 py-1 text-sm">
-                {r.status}
+                {r.status.charAt(0).toUpperCase() + r.status.slice(1)}
               </span>
             </li>
           ))}
