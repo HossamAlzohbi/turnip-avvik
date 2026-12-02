@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
 
 // Lista over avvik.
 // TODO (Mher): hent registreringene fra databasen og vis dem her,
@@ -10,6 +11,13 @@ export default async function AvvikListe({
   searchParams: Promise<{ lagret?: string }>;
 }) {
   const { lagret } = await searchParams;
+
+  const supabase = await createClient();
+  const { data: registreringer, error } = await supabase
+    .from("registreringer")
+    .select("id, beskrivelse, opprettet, status, sted")
+    .eq("type", "avvik")
+    .order("opprettet", { ascending: false }); // nyeste øverst
 
   return (
     <div className="space-y-6">
@@ -29,7 +37,30 @@ export default async function AvvikListe({
         </p>
       )}
 
-      <p className="text-slate-500">Lista kommer her.</p>
+      {error ? (
+        <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-800">
+          Kunne ikke hente avvik: {error.message}
+        </p>
+      ) : !registreringer || registreringer.length === 0 ? (
+        <p className="text-slate-500">Ingen avvik ennå</p>
+      ) : (
+        <ul className="divide-y rounded border">
+          {registreringer.map((r) => (
+            <li key={r.id} className="flex items-start justify-between gap-4 p-4">
+              <div>
+                <p className="font-medium">{r.beskrivelse}</p>
+                <p className="text-sm text-slate-500">
+                  {new Date(r.opprettet).toLocaleDateString("nb-NO")}
+                  {r.sted && ` · ${r.sted}`}
+                </p>
+              </div>
+              <span className="rounded bg-slate-100 px-2 py-1 text-sm">
+                {r.status}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
