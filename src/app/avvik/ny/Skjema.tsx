@@ -92,6 +92,9 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
 
       <fieldset>
         <legend className="text-sm font-medium">Type</legend>
+                <p className="text-xs text-slate-500">
+          Avvik = noe som gikk galt. Erfaring = en løsning som funket.
+        </p>
         <div className="mt-1 flex gap-4">
           <label className="flex items-center gap-2">
             <input type="radio" name="type" value="avvik" defaultChecked />
@@ -104,20 +107,20 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
         </div>
       </fieldset>
 
-      {/* TODO (Basem): legg inn hjelpetekstene (placeholder) i feltene
-          under. Se instruksen fra Hossam. */}
       <label className="block">
         <span className="text-sm font-medium">Hva skjedde?</span>
         <textarea
           name="beskrivelse"
-          rows={4}
+          rows={4} 
+          placeholder="Hva gikk galt, og hvorfor? F.eks. vindu satt inn feil vei fordi tegningen var gammel"
           className="mt-1 w-full rounded border px-3 py-2"
         />
       </label>
 
       <label className="block">
         <span className="text-sm font-medium">Hvor skjedde det?</span>
-        <input name="sted" className="mt-1 w-full rounded border px-3 py-2" />
+        <input name="sted" placeholder="F.eks. 2. etasje, bad i leilighet 204"
+          className="mt-1 w-full rounded border px-3 py-2"/>
       </label>
 
       {state?.feil && (
