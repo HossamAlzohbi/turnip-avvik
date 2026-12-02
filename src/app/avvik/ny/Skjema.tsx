@@ -5,16 +5,13 @@ import { lagreAvvik, type SkjemaState } from "../actions";
 
 type Prosjekt = { id: string; navn: string };
 
-export default function Skjema({ prosjekter }: { prosjekter: Prosjekt[] }) {
+export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; navn: string }) {
   const [state, action, venter] = useActionState<SkjemaState, FormData>(
     lagreAvvik,
     null,
   );
 
-  // TODO (Andreas): fyll ut navn og dagens dato automatisk, og velg
-  // prosjektet brukeren sist brukte. Se instruksen fra Hossam.
-  const navn = "";
-  const dato = "";
+  const dato = new Date().toLocaleDateString("nb-NO");
 
   return (
     <form action={action} className="space-y-4">
@@ -41,7 +38,7 @@ export default function Skjema({ prosjekter }: { prosjekter: Prosjekt[] }) {
         <span className="text-sm font-medium">Prosjekt</span>
         <select
           name="prosjekt_id"
-          defaultValue=""
+          defaultValue={prosjekter.length === 1 ? prosjekter[0].id : ""}
           className="mt-1 w-full rounded border bg-white px-3 py-2"
         >
           <option value="" disabled>

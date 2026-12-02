@@ -11,10 +11,17 @@ export default async function NyttAvvik() {
     .select("id, navn")
     .order("navn");
 
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: profil } = await supabase
+    .from("profiler")
+    .select("navn")
+    .eq("id", user!.id)
+    .single();
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Nytt avvik</h1>
-      <Skjema prosjekter={prosjekter ?? []} />
+      <Skjema prosjekter={prosjekter ?? []} navn={profil?.navn ?? ""} />
     </div>
   );
 }
