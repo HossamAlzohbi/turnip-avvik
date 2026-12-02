@@ -35,4 +35,15 @@ create policy "se avvik i eget firma" on public.registreringer
   for select to authenticated
   using (organisasjon_id = public.min_organisasjon_id());
 
-drop policy
+drop policy if exists "registrere avvik i eget firma" on public.registreringer;
+create policy "registrere avvik i eget firma" on public.registreringer
+  for insert to authenticated
+  with check (
+    organisasjon_id = public.min_organisasjon_id()
+    and opprettet_av::text = auth.uid()::text
+    and exists (
+      select 1 from public.prosjekter p
+      where p.id = prosjekt_id
+        and p.organisasjon_id = public.min_organisasjon_id()
+    )
+  );
