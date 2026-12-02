@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { lagreAvvik, type SkjemaState } from "../actions";
+import Forhandsvisning, { type AvvikUtkast } from "./Forhandsvisning";
 
 type Prosjekt = { id: string; navn: string };
 
@@ -10,11 +11,48 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
     lagreAvvik,
     null,
   );
+  // Forhåndsvisning: «Neste» viser det brukeren skrev, «Endre» går
+  // tilbake til skjemaet (feltene beholder teksten), «Send inn» lagrer.
+  const skjemaRef = useRef<HTMLFormElement>(null);
+  const [utkast, setUtkast] = useState<AvvikUtkast | null>(null);
+  const [lokalFeil, setLokalFeil] = useState<string | null>(null);
+
+  // Hvis lagringen feiler, vis skjemaet igjen med feilmeldingen.
+  useEffect(() => {
+    if (state?.feil) setUtkast(null);
+  }, [state]);
+
+  function visForhandsvisning() {
+    const skjema = skjemaRef.current;
+    if (!skjema) return;
+    const data = new FormData(skjema);
+    const prosjektId = String(data.get("prosjekt_id") ?? "");
+    const beskrivelse = String(data.get("beskrivelse") ?? "").trim();
+
+    if (!prosjektId) return setLokalFeil("Velg et prosjekt.");
+    if (beskrivelse.length < 3) return setLokalFeil("Skriv kort hva som skjedde.");
+
+    setLokalFeil(null);
+    setUtkast({
+      navn,
+      dato,
+      prosjekt: prosjekter.find((p) => p.id === prosjektId)?.navn ?? "",
+      type: String(data.get("type") ?? "avvik"),
+      beskrivelse,
+      sted: String(data.get("sted") ?? "").trim(),
+    });
+  }
 
   const dato = new Date().toLocaleDateString("nb-NO");
 
   return (
-    <form action={action} className="space-y-4">
+    <>
+    <form
+      ref={skjemaRef}
+      action={action}
+      hidden={utkast !== null}
+      className="space-y-4"
+    >
       <div className="grid grid-cols-2 gap-3">
         <label className="block">
           <span className="text-sm font-medium">Registrert av</span>
@@ -88,15 +126,29 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
         </p>
       )}
 
-      {/* TODO (Sejad): i stedet for å sende inn med en gang, vis en
-          forhåndsvisning med knappene «Endre» og «Send inn».
-          Se instruksen fra Hossam. */}
+      {lokalFeil && (
+        <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">
+          {lokalFeil}
+        </p>
+      )}
+
       <button
-        disabled={venter}
-        className="w-full rounded bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50"
+        type="button"
+        onClick={visForhandsvisning}
+        className="w-full rounded bg-slate-900 px-4 py-2 font-medium text-white"
       >
-        {venter ? "Sender …" : "Send inn"}
+        Neste
       </button>
     </form>
+
+    {utkast && (
+      <Forhandsvisning
+        utkast={utkast}
+        venter={venter}
+        onEndre={() => setUtkast(null)}
+        onSendInn={() => skjemaRef.current?.requestSubmit()}
+      />
+    )}
+    </>
   );
 }
