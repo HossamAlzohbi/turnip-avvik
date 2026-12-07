@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 export type SkjemaState = { feil: string } | null;
 
 const TYPER = ["avvik", "erfaring"] as const;
+const ALVORLIGHETSGRADER = ["lite", "middels", "alvorlig"] as const;
 
 // Lagrer et nytt avvik (eller en erfaring) i databasen.
 // Firma (organisasjon_id) og hvem som registrerte (opprettet_av) hentes
@@ -37,10 +38,19 @@ export async function lagreAvvik(
   const type = String(formData.get("type") ?? "avvik");
   const beskrivelse = String(formData.get("beskrivelse") ?? "").trim();
   const sted = String(formData.get("sted") ?? "").trim();
-
+  const alvorlighetsgrad = String(formData.get("alvorlighetsgrad") ?? "");
+   
   if (!prosjektId) return { feil: "Velg et prosjekt." };
   if (!TYPER.includes(type as (typeof TYPER)[number])) {
     return { feil: "Ugyldig type." };
+  }
+  if (
+    alvorlighetsgrad &&
+    !ALVORLIGHETSGRADER.includes(
+      alvorlighetsgrad as (typeof ALVORLIGHETSGRADER)[number],
+    )
+  ) {
+    return { feil: "Ugyldig alvorlighetsgrad." };
   }
   if (beskrivelse.length < 3) {
     return { feil: "Skriv kort hva som skjedde." };
@@ -56,6 +66,7 @@ export async function lagreAvvik(
     type,
     beskrivelse,
     sted: sted || null,
+    alvorlighetsgrad: alvorlighetsgrad || null,
   });
 
   if (error) {
