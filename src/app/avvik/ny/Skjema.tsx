@@ -108,6 +108,20 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
       </fieldset>
 
       <label className="block">
+        <span className="text-sm font-medium">Alvorlighetsgrad</span>
+        <select
+          name="alvorlighetsgrad"
+          defaultValue=""
+          className="mt-1 w-full rounded border bg-white px-3 py-2"
+        >
+          <option value="">Velg alvorlighetsgrad</option>
+          <option value="lite">Lite</option>
+          <option value="middels">Middels</option>
+          <option value="alvorlig">Alvorlig</option>
+        </select>
+      </label>
+
+      <label className="block">
         <span className="text-sm font-medium">Hva skjedde?</span>
         <textarea
           name="beskrivelse"
