@@ -40,6 +40,7 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
       type: String(data.get("type") ?? "avvik"),
       beskrivelse,
       sted: String(data.get("sted") ?? "").trim(),
+      alvorlighetsgrad: String(data.get("alvorlighetsgrad") ?? ""),
     });
   }
 
