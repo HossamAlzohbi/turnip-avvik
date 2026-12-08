@@ -41,7 +41,7 @@ export default function Forhandsvisning({
         {rader.map(([etikett, verdi]) => (
           <div key={etikett}>
             <dt className="text-sm font-medium text-slate-500">{etikett}</dt>
-            <dd className="whitespace-pre-wrap">{verdi}</dd>
+            <dd className="whitespace-pre-wrap break-words">{verdi}</dd>
           </div>
         ))}
       </dl>
@@ -51,7 +51,7 @@ export default function Forhandsvisning({
           type="button"
           onClick={onEndre}
           disabled={venter}
-          className="w-full rounded border border-slate-900 px-4 py-2 font-medium disabled:opacity-50"
+          className="w-full rounded border border-slate-900 px-4 py-3 font-medium disabled:opacity-50"
         >
           Endre
         </button>
@@ -59,7 +59,7 @@ export default function Forhandsvisning({
           type="button"
           onClick={onSendInn}
           disabled={venter}
-          className="w-full rounded bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50"
+          className="w-full rounded bg-slate-900 px-4 py-3 font-medium text-white disabled:opacity-50"
         >
           {venter ? "Sender …" : "Send inn"}
         </button>

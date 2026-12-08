@@ -24,7 +24,7 @@ export default async function RootLayout({
             <span className="font-semibold">Turnip avvik</span>
             {user && (
               <form action={loggUt}>
-                <button className="text-sm text-slate-600 underline">
+                <button className="-mr-2 px-2 py-2 text-sm text-slate-600 underline">
                   Logg ut
                 </button>
               </form>
