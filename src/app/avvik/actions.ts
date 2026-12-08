@@ -39,6 +39,7 @@ export async function lagreAvvik(
   const beskrivelse = String(formData.get("beskrivelse") ?? "").trim();
   const sted = String(formData.get("sted") ?? "").trim();
   const alvorlighetsgrad = String(formData.get("alvorlighetsgrad") ?? "");
+  const utenNavn = formData.get("uten_navn") === "on";
    
   if (!prosjektId) return { feil: "Velg et prosjekt." };
   if (!TYPER.includes(type as (typeof TYPER)[number])) {
@@ -67,6 +68,7 @@ export async function lagreAvvik(
     beskrivelse,
     sted: sted || null,
     alvorlighetsgrad: alvorlighetsgrad || null,
+    uten_navn: utenNavn,
   });
 
   if (error) {
