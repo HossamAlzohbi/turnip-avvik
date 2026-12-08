@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { lagreAvvik, type SkjemaState } from "../actions";
+import BildeVelger from "./BildeVelger";
 import Forhandsvisning, { type AvvikUtkast } from "./Forhandsvisning";
 
 type Prosjekt = { id: string; navn: string };
@@ -136,6 +137,8 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
         <input name="sted" placeholder="F.eks. 2. etasje, bad i leilighet 204"
           className="mt-1 w-full rounded border px-3 py-2"/>
       </label>
+
+      <BildeVelger />
 
       {state?.feil && (
         <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">
