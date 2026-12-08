@@ -53,7 +53,7 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
       hidden={utkast !== null}
       className="space-y-4"
     >
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-3">
         <label className="block">
           <span className="text-sm font-medium">Registrert av</span>
           <input
@@ -95,13 +95,13 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
                 <p className="text-xs text-slate-500">
           Avvik = noe som gikk galt. Erfaring = en løsning som funket.
         </p>
-        <div className="mt-1 flex gap-4">
-          <label className="flex items-center gap-2">
-            <input type="radio" name="type" value="avvik" defaultChecked />
+        <div className="mt-1 flex gap-3">
+          <label className="flex flex-1 items-center gap-2 rounded border bg-white px-3 py-3">
+            <input type="radio" name="type" value="avvik" defaultChecked className="h-5 w-5" />
             Avvik
           </label>
-          <label className="flex items-center gap-2">
-            <input type="radio" name="type" value="erfaring" />
+          <label className="flex flex-1 items-center gap-2 rounded border bg-white px-3 py-3">
+            <input type="radio" name="type" value="erfaring" className="h-5 w-5" />
             Erfaring
           </label>
         </div>
@@ -152,7 +152,7 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
       <button
         type="button"
         onClick={visForhandsvisning}
-        className="w-full rounded bg-slate-900 px-4 py-2 font-medium text-white"
+        className="w-full rounded bg-slate-900 px-4 py-3 font-medium text-white"
       >
         Neste
       </button>
