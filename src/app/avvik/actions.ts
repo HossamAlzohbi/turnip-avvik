@@ -74,5 +74,5 @@ export async function lagreAvvik(
   }
 
   revalidatePath("/avvik");
-  redirect("/avvik?lagret=1");
+  redirect(`/avvik?lagret=${type}`);
 }
