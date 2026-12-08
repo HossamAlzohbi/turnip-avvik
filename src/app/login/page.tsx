@@ -42,7 +42,7 @@ export default function LoginSide() {
 
         <button
           disabled={venter}
-          className="w-full rounded bg-slate-900 px-4 py-2 font-medium text-white disabled:opacity-50"
+          className="w-full rounded bg-slate-900 px-4 py-3 font-medium text-white disabled:opacity-50"
         >
           {venter ? "Logger inn …" : "Logg inn"}
         </button>
