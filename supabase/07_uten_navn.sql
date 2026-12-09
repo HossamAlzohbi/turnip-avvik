@@ -1,4 +1,4 @@
--- 06_uten_navn.sql
+-- 07_uten_navn.sql
 -- Sprint 2: «Del uten navn». Når uten_navn er true, skal navnet til
 -- den som registrerte ikke vises i forhåndsvisningen eller lista.
 -- Kjøres i Supabase: SQL Editor → New query → Run.
