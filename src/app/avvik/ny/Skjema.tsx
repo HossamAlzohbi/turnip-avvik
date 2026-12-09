@@ -83,6 +83,11 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
         </label>
       </div>
 
+      <label className="flex items-center gap-2 rounded border bg-white px-3 py-3">
+        <input type="checkbox" name="uten_navn" className="h-5 w-5" />
+        Del uten navn
+      </label>
+      
       <label className="block">
         <span className="text-sm font-medium">Prosjekt</span>
         <select
