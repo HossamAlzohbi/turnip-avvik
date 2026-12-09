@@ -40,7 +40,7 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
 
     setLokalFeil(null);
     setUtkast({
-      navn,
+      navn: data.get("uten_navn") === "on" ? "Anonym" : navn,
       dato,
       prosjekt: prosjekter.find((p) => p.id === prosjektId)?.navn ?? "",
       type: String(data.get("type") ?? "avvik"),

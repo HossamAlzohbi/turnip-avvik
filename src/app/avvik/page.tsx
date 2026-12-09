@@ -1,18 +1,25 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server"; 
+import Filter from "./Filter";
 
 // Lista over avvik.
 export default async function AvvikListe({
   searchParams,
 }: {
-  searchParams: Promise<{ lagret?: string }>;
+  searchParams: Promise<{
+    lagret?: string;
+    type?: string;
+    alvorlighetsgrad?: string;
+    status?: string;
+  }>;
 }) {
-  const { lagret } = await searchParams;
+  const { lagret, type, alvorlighetsgrad, status } = await searchParams;
+  const filter = { type, alvorlighetsgrad, status };
 
   const supabase = await createClient();
   const { data: registreringer, error } = await supabase
     .from("registreringer")
-    .select("id, beskrivelse, opprettet, status, sted, alvorlighetsgrad, type, sist_endret")
+    .select("id, beskrivelse, opprettet, status, sted, alvorlighetsgrad, type, uten_navn, profiler(navn), sist_endret")
     .order("opprettet", { ascending: false }); // nyeste øverst
 
   return (
@@ -35,21 +42,30 @@ export default async function AvvikListe({
         </p>
       )}
 
+      <Filter valgt={filter} />
+
       {error ? (
         <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-800">
           Kunne ikke hente avvik: {error.message}
         </p>
       ) : !registreringer || registreringer.length === 0 ? (
         <p className="text-slate-500">Ingen avvik ennå</p>
+          ) : !registreringer.some((r) => passerFilter(r, filter)) ? (
+        <p className="text-slate-500">Ingen avvik passer filteret.</p>
       ) : (
         <ul className="divide-y rounded border">
-          {registreringer.map((r) => (
+          {registreringer.filter((r) => passerFilter(r, filter)).map((r) => (
             <li key={r.id} className="flex items-start justify-between gap-4 p-4">
               <div className="min-w-0">
                 <p className="font-medium break-words">{r.beskrivelse}</p>
                 <p className="text-sm text-slate-500 break-words">
                   {new Date(r.opprettet).toLocaleDateString("nb-NO")}
                   {` · ${r.type === "erfaring" ? "Erfaring" : "Avvik"}`}
+                  {` · ${
+                    r.uten_navn
+                      ? "Anonym"
+                      : (r.profiler as unknown as { navn: string } | null)?.navn ?? "Ukjent"
+                  }`}
                   {r.sted && ` · ${r.sted}`}
                 </p>
                 {r.alvorlighetsgrad && (
@@ -82,5 +98,17 @@ export default async function AvvikListe({
         </ul>
       )}
     </div>
+  );
+}
+
+// Sjekker om et avvik passer filteret. Tomt valg betyr «Alle».
+function passerFilter(
+  r: { type: string; alvorlighetsgrad: string | null; status: string },
+  f: { type?: string; alvorlighetsgrad?: string; status?: string },
+) {
+  return (
+    (!f.type || r.type === f.type) &&
+    (!f.alvorlighetsgrad || r.alvorlighetsgrad === f.alvorlighetsgrad) &&
+    (!f.status || r.status === f.status)
   );
 }
