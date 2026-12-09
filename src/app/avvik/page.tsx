@@ -19,7 +19,7 @@ export default async function AvvikListe({
   const supabase = await createClient();
   const { data: registreringer, error } = await supabase
     .from("registreringer")
-    .select("id, beskrivelse, opprettet, status, sted, alvorlighetsgrad, type, uten_navn, profiler(navn)")
+    .select("id, beskrivelse, opprettet, status, sted, alvorlighetsgrad, type, uten_navn, profiler(navn), sist_endret")
     .order("opprettet", { ascending: false }); // nyeste øverst
 
   return (
@@ -83,9 +83,16 @@ export default async function AvvikListe({
                   </span>
                 )}
               </div>
-              <span className="shrink-0 whitespace-nowrap rounded bg-slate-100 px-2 py-1 text-sm">
-                {r.status.charAt(0).toUpperCase() + r.status.slice(1)}
-              </span>
+             <div className="shrink-0 text-right">
+                <span className="whitespace-nowrap rounded bg-slate-100 px-2 py-1 text-sm">
+                  {r.status.charAt(0).toUpperCase() + r.status.slice(1)}
+                </span>
+                {r.sist_endret && (
+                  <p className="mt-1 whitespace-nowrap text-xs text-slate-500">
+                    Sist endret {new Date(r.sist_endret).toLocaleDateString("nb-NO")}
+                  </p>
+                )}
+              </div>
             </li>
           ))}
         </ul>
