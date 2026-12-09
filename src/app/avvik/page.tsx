@@ -46,7 +46,9 @@ export default async function AvvikListe({
           {registreringer.map((r) => (
             <li key={r.id} className="flex items-start justify-between gap-4 p-4">
               <div className="min-w-0">
-                <p className="font-medium break-words">{r.beskrivelse}</p>
+                <Link href={`/avvik/${r.id}`} className="font.medium hover:underline">
+                  {r.beskrivelse}
+                </Link>
                 <p className="text-sm text-slate-500 break-words">
                   {new Date(r.opprettet).toLocaleDateString("nb-NO")}
                   {` · ${r.type === "erfaring" ? "Erfaring" : "Avvik"}`}
