@@ -17,10 +17,15 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
   const skjemaRef = useRef<HTMLFormElement>(null);
   const [utkast, setUtkast] = useState<AvvikUtkast | null>(null);
   const [lokalFeil, setLokalFeil] = useState<string | null>(null);
+  const [skjulServerFeil, setSkjulServerFeil] = useState(false);
 
   // Hvis lagringen feiler, vis skjemaet igjen med feilmeldingen.
   useEffect(() => {
     if (state?.feil) setUtkast(null);
+  }, [state]);
+
+  useEffect(() => {
+    setSkjulServerFeil(false);
   }, [state]);
 
   function visForhandsvisning() {
@@ -41,6 +46,7 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
       type: String(data.get("type") ?? "avvik"),
       beskrivelse,
       sted: String(data.get("sted") ?? "").trim(),
+      alvorlighetsgrad: String(data.get("alvorlighetsgrad") ?? ""),
     });
   }
 
@@ -53,6 +59,10 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
       action={action}
       hidden={utkast !== null}
       className="space-y-4"
+      onChange={() => {
+        setSkjulServerFeil(true);
+        setLokalFeil(null);
+      }}
     >
       <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-3">
         <label className="block">
@@ -140,7 +150,7 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
 
       <BildeVelger />
 
-      {state?.feil && (
+      {state?.feil && !skjulServerFeil && (
         <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">
           {state.feil}
         </p>

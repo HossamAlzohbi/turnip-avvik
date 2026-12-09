@@ -2,9 +2,6 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
 // Lista over avvik.
-// TODO (Mher): hent registreringene fra databasen og vis dem her,
-// med beskrivelse, dato og status, nyeste øverst. Vis «Ingen avvik ennå»
-// når lista er tom. Se instruksen fra Hossam.
 export default async function AvvikListe({
   searchParams,
 }: {
@@ -15,7 +12,7 @@ export default async function AvvikListe({
   const supabase = await createClient();
   const { data: registreringer, error } = await supabase
     .from("registreringer")
-    .select("id, beskrivelse, opprettet, status, sted")
+    .select("id, beskrivelse, opprettet, status, sted, alvorlighetsgrad, type")
     .order("opprettet", { ascending: false }); // nyeste øverst
 
   return (
@@ -32,7 +29,9 @@ export default async function AvvikListe({
 
       {lagret && (
         <p className="rounded bg-green-50 px-3 py-2 text-sm text-green-800">
-          Avviket er sendt inn.
+          {lagret === "erfaring"
+            ? "Erfaringen ble lagret."
+            : "Avviket ble lagret."}
         </p>
       )}
 
@@ -50,8 +49,23 @@ export default async function AvvikListe({
                 <p className="font-medium break-words">{r.beskrivelse}</p>
                 <p className="text-sm text-slate-500 break-words">
                   {new Date(r.opprettet).toLocaleDateString("nb-NO")}
+                  {` · ${r.type === "erfaring" ? "Erfaring" : "Avvik"}`}
                   {r.sted && ` · ${r.sted}`}
                 </p>
+                {r.alvorlighetsgrad && (
+                  <span
+                    className={`mt-1 inline-block rounded px-2 py-0.5 text-xs font-medium ${
+                      r.alvorlighetsgrad === "alvorlig"
+                        ? "bg-red-100 text-red-800"
+                        : r.alvorlighetsgrad === "middels"
+                          ? "bg-amber-100 text-amber-800"
+                          : "bg-slate-100 text-slate-700"
+                    }`}
+                  >
+                    {r.alvorlighetsgrad.charAt(0).toUpperCase() +
+                      r.alvorlighetsgrad.slice(1)}
+                  </span>
+                )}
               </div>
               <span className="shrink-0 whitespace-nowrap rounded bg-slate-100 px-2 py-1 text-sm">
                 {r.status.charAt(0).toUpperCase() + r.status.slice(1)}
