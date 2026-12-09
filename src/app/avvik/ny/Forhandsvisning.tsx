@@ -11,6 +11,7 @@ export type AvvikUtkast = {
   type: string;
   beskrivelse: string;
   sted: string;
+  alvorlighetsgrad: string;
 };
 
 export default function Forhandsvisning({
@@ -29,6 +30,13 @@ export default function Forhandsvisning({
     ["Dato", utkast.dato || "–"],
     ["Prosjekt", utkast.prosjekt || "–"],
     ["Type", utkast.type === "erfaring" ? "Erfaring" : "Avvik"],
+    [
+      "Alvorlighetsgrad",
+      utkast.alvorlighetsgrad
+        ? utkast.alvorlighetsgrad.charAt(0).toUpperCase() +
+          utkast.alvorlighetsgrad.slice(1)
+        : "–",
+    ],
     ["Hva skjedde?", utkast.beskrivelse],
     ["Hvor skjedde det?", utkast.sted || "–"],
   ];

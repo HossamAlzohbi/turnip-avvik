@@ -7,6 +7,14 @@ import { createClient } from "@/lib/supabase/server";
 export type SkjemaState = { feil: string } | null;
 
 const TYPER = ["avvik", "erfaring"] as const;
+
+const MAKS_BILDE_BYTES = 4 * 1024 * 1024;
+const BILDE_ENDELSER: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/heic": "heic",
+};
 const ALVORLIGHETSGRADER = ["lite", "middels", "alvorlig"] as const;
 
 // Lagrer et nytt avvik (eller en erfaring) i databasen.
@@ -60,6 +68,29 @@ export async function lagreAvvik(
     return { feil: "Beskrivelsen er for lang (maks 2000 tegn)." };
   }
 
+  // Valgfritt bilde. Lagres i bøtta «avviksbilder» i mappen til eget
+  // firma (se supabase/06_bildelagring.sql). I tabellen lagres stien.
+  let bildeSti: string | null = null;
+  const bilde = formData.get("bilde");
+  if (bilde instanceof File && bilde.size > 0) {
+    if (!bilde.type.startsWith("image/")) {
+      return { feil: "Filen må være et bilde." };
+    }
+    if (bilde.size > MAKS_BILDE_BYTES) {
+      return { feil: "Bildet er for stort (maks 4 MB)." };
+    }
+    const endelse = BILDE_ENDELSER[bilde.type] ?? "jpg";
+    bildeSti = `${profil.organisasjon_id}/${crypto.randomUUID()}.${endelse}`;
+
+    const { error: bildeFeil } = await supabase.storage
+      .from("avviksbilder")
+      .upload(bildeSti, bilde, { contentType: bilde.type });
+
+    if (bildeFeil) {
+      return { feil: "Kunne ikke laste opp bildet. Prøv igjen, eller send uten bilde." };
+    }
+  }
+
   const { error } = await supabase.from("registreringer").insert({
     organisasjon_id: profil.organisasjon_id,
     prosjekt_id: prosjektId,
@@ -68,6 +99,7 @@ export async function lagreAvvik(
     beskrivelse,
     sted: sted || null,
     alvorlighetsgrad: alvorlighetsgrad || null,
+    bilde_url: bildeSti,
     uten_navn: utenNavn,
   });
 
@@ -76,5 +108,5 @@ export async function lagreAvvik(
   }
 
   revalidatePath("/avvik");
-  redirect("/avvik?lagret=1");
+  redirect(`/avvik?lagret=${type}`);
 }
