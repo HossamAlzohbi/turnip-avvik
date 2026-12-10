@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server"; 
 import Filter from "./Filter";
+import Sok from "./Sok";
 
 // Lista over avvik.
 export default async function AvvikListe({
@@ -11,10 +12,11 @@ export default async function AvvikListe({
     type?: string;
     alvorlighetsgrad?: string;
     status?: string;
+    sok?: string;
   }>;
 }) {
-  const { lagret, type, alvorlighetsgrad, status } = await searchParams;
-  const filter = { type, alvorlighetsgrad, status };
+  const { lagret, type, alvorlighetsgrad, status, sok } = await searchParams;
+  const filter = { type, alvorlighetsgrad, status, sok };
 
   const supabase = await createClient();
   const { data: registreringer, error } = await supabase
@@ -42,6 +44,7 @@ export default async function AvvikListe({
         </p>
       )}
 
+      <Sok valgt={filter} />
       <Filter valgt={filter} />
 
       {error ? (
@@ -51,7 +54,7 @@ export default async function AvvikListe({
       ) : !registreringer || registreringer.length === 0 ? (
         <p className="text-slate-500">Ingen avvik ennå</p>
           ) : !registreringer.some((r) => passerFilter(r, filter)) ? (
-        <p className="text-slate-500">Ingen avvik passer filteret.</p>
+            <p className="text-slate-500">Ingen treff. Prøv et annet søk eller filter.</p>
       ) : (
         <ul className="divide-y rounded border">
           {registreringer.filter((r) => passerFilter(r, filter)).map((r) => (
@@ -103,12 +106,14 @@ export default async function AvvikListe({
 
 // Sjekker om et avvik passer filteret. Tomt valg betyr «Alle».
 function passerFilter(
-  r: { type: string; alvorlighetsgrad: string | null; status: string },
-  f: { type?: string; alvorlighetsgrad?: string; status?: string },
+  r: { type: string; alvorlighetsgrad: string | null; status: string; beskrivelse: string; sted: string | null },
+  f: { type?: string; alvorlighetsgrad?: string; status?: string; sok?: string },
 ) {
   return (
     (!f.type || r.type === f.type) &&
     (!f.alvorlighetsgrad || r.alvorlighetsgrad === f.alvorlighetsgrad) &&
-    (!f.status || r.status === f.status)
+    (!f.status || r.status === f.status) &&
+    (!f.sok ||
+      `${r.beskrivelse} ${r.sted ?? ""}`.toLowerCase().includes(f.sok.toLowerCase()))
   );
 }
