@@ -31,7 +31,7 @@ export default async function egenSide({ params }: { params: Promise<{ id: strin
   if (!r) notFound();
 
   let bildeUrl: string | null = null;
-  if (r.bilde.url) {
+  if (r.bilde_url) {
     const { data } = await supabase.storage.from("avviksbilder").createSignedUrl(r.bilde_url, 60 * 60);
     bildeUrl = data?.signedUrl ?? null;
   }
