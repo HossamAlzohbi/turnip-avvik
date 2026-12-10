@@ -33,7 +33,7 @@ const FILTRE = [
   },
 ] as const;
 
-type Valgt = { type?: string; alvorlighetsgrad?: string; status?: string };
+type Valgt = { type?: string; alvorlighetsgrad?: string; status?: string; sok?: string };
 
 export default function Filter({ valgt }: { valgt: Valgt }) {
   const router = useRouter();
@@ -45,6 +45,7 @@ export default function Filter({ valgt }: { valgt: Valgt }) {
       const v = f.navn === navn ? verdi : valgt[f.navn];
       if (v) nye.set(f.navn, v);
     }
+    if (valgt.sok) nye.set("sok", valgt.sok);
     const sok = nye.toString();
     router.replace(sok ? `${sti}?${sok}` : sti, { scroll: false });
   }
