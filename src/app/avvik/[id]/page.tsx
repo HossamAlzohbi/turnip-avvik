@@ -18,7 +18,7 @@ export default async function egenSide({ params }: { params: Promise<{ id: strin
   if (error) {
     return (
         <div className ="space-y-6">
-            <Link href="/avvik" className="text-sm text--slate-600 hover:underline">
+            <Link href="/avvik" className="text-sm text-slate-600 hover:underline">
             Tilbake til avvik
             </Link>
             <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-800">
