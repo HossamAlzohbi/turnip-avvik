@@ -6,7 +6,7 @@ function storBokstav(tekst: string) {
   return tekst.charAt(0).toUpperCase() + tekst.slice(1);
 }
 
-export default async function egenSide({ params }: { params: Promise<{ id: string }> }) {
+export default async function AvvikDetaljer({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
   const { data: r, error } = await supabase
