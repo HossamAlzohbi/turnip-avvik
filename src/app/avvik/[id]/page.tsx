@@ -43,7 +43,7 @@ export default async function egenSide({ params }: { params: Promise<{ id: strin
          </Link>
             
         <div className="flex items-start justify-between gap-4">
-            <h1 className="text-2xl font-semibold">{r.beskrivelse}</h1>
+            <h1 className="text-2xl font-semibold break-words">{r.beskrivelse}</h1>
             <span className="rounded bg-slate-100 px-2 py-1 text-sm">
                 {storBokstav(r.status)}
             </span>
@@ -54,13 +54,13 @@ export default async function egenSide({ params }: { params: Promise<{ id: strin
             <dd>{erErfaring ? "Erfaring" : "Avvik"}</dd>
 
             <dt className="text-slate-500">Alvorlighetsgrad</dt>
-            <dd>{r.alvorlighetsgrad}</dd>
+            <dd>{r.alvorlighetsgrad ?? "Ikke satt"}</dd>
 
             <dt className="text-slate-500">Dato</dt>
             <dd>{new Date(r.opprettet).toLocaleDateString("nb-NO")}</dd>
 
             <dt className="text-slate-500">Sted</dt>
-            <dd>{r.sted ?? "Ikke Oppgitt"}</dd>
+            <dd>{r.sted ?? "Ikke oppgitt"}</dd>
         </dl>
 
         {r.bilde_url && (
