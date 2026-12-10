@@ -66,6 +66,7 @@ export default async function egenSide({ params }: { params: Promise<{ id: strin
         </dl>
 
         {bildeUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
             <img
                 src={bildeUrl}
                 alt={erErfaring ? "Bilde av erfaringen" : "Bilde av avviket"}
