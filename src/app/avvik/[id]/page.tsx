@@ -30,8 +30,10 @@ export default async function egenSide({ params }: { params: Promise<{ id: strin
 
   if (!r) notFound();
 
+  let bildeUrl: string | null = null;
   if (r.bilde.url) {
     const { data } = await supabase.storage.from("avviksbilder").createSignedUrl(r.bilde_url, 60 * 60);
+    bildeUrl = data?.signedUrl ?? null;
   }
   
   const erErfaring = r.type === "erfaring";
@@ -63,9 +65,9 @@ export default async function egenSide({ params }: { params: Promise<{ id: strin
             <dd>{r.sted ?? "Ikke oppgitt"}</dd>
         </dl>
 
-        {r.bilde_url && (
+        {bildeUrl && (
             <img
-                src={data?.signedUrl}
+                src={bildeUrl}
                 alt={erErfaring ? "Bilde av erfaringen" : "Bilde av avviket"}
                 className="max-w-full rounded border"
             />
