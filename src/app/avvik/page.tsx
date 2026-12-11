@@ -21,8 +21,23 @@ export default async function AvvikListe({
   const supabase = await createClient();
   const { data: registreringer, error } = await supabase
     .from("registreringer")
-    .select("id, beskrivelse, opprettet, status, sted, alvorlighetsgrad, type, uten_navn, profiler(navn), sist_endret")
+    .select("id, beskrivelse, opprettet, status, sted, alvorlighetsgrad, type, uten_navn, profiler(navn), sist_endret, bilde_url")
     .order("opprettet", { ascending: false }); // nyeste øverst
+
+  // Bildene ligger i en privat bøtte, så vi lager signerte lenker som
+  // varer en time. Alle lenkene hentes i en forespørsel.
+  const stier = (registreringer ?? [])
+    .map((r) => r.bilde_url)
+    .filter((sti): sti is string => Boolean(sti));
+  const bildelenker = new Map<string, string>();
+  if (stier.length > 0) {
+    const { data: lenker } = await supabase.storage
+      .from("avviksbilder")
+      .createSignedUrls(stier, 60 * 60);
+    for (const lenke of lenker ?? []) {
+      if (lenke.path && lenke.signedUrl) bildelenker.set(lenke.path, lenke.signedUrl);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -84,6 +99,15 @@ export default async function AvvikListe({
                     {r.alvorlighetsgrad.charAt(0).toUpperCase() +
                       r.alvorlighetsgrad.slice(1)}
                   </span>
+                )}
+                {r.bilde_url && bildelenker.has(r.bilde_url) && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={bildelenker.get(r.bilde_url)}
+                    alt="Bilde av avviket"
+                    loading="lazy"
+                    className="mt-2 h-20 w-28 rounded object-cover"
+                  />
                 )}
               </div>
              <div className="shrink-0 text-right">
