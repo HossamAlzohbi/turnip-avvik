@@ -12,6 +12,7 @@ export type AvvikUtkast = {
   beskrivelse: string;
   sted: string;
   alvorlighetsgrad: string;
+  bildeUrl: string | null;
 };
 
 export default function Forhandsvisning({
@@ -52,6 +53,21 @@ export default function Forhandsvisning({
             <dd className="whitespace-pre-wrap break-words">{verdi}</dd>
           </div>
         ))}
+        <div>
+          <dt className="text-sm font-medium text-slate-500">Bilde</dt>
+          <dd>
+            {utkast.bildeUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={utkast.bildeUrl}
+                alt="Bildet som sendes med"
+                className="mt-1 max-h-60 w-full rounded object-contain"
+              />
+            ) : (
+              "Ingen bilde"
+            )}
+          </dd>
+        </div>
       </dl>
 
       <div className="flex gap-3">
