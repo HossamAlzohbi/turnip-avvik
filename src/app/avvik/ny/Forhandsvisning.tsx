@@ -12,6 +12,7 @@ export type AvvikUtkast = {
   beskrivelse: string;
   sted: string;
   alvorlighetsgrad: string;
+  bildeUrl: string | null;
 };
 
 export default function Forhandsvisning({
@@ -52,6 +53,21 @@ export default function Forhandsvisning({
             <dd className="whitespace-pre-wrap break-words">{verdi}</dd>
           </div>
         ))}
+        <div>
+          <dt className="text-sm font-medium text-slate-500">Bilde</dt>
+          <dd>
+            {utkast.bildeUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={utkast.bildeUrl}
+                alt="Bildet som sendes med"
+                className="mt-1 max-h-60 w-full rounded object-contain"
+              />
+            ) : (
+              "Ingen bilde"
+            )}
+          </dd>
+        </div>
       </dl>
 
       <div className="flex gap-3">
@@ -69,9 +85,15 @@ export default function Forhandsvisning({
           disabled={venter}
           className="w-full rounded bg-slate-900 px-4 py-3 font-medium text-white disabled:opacity-50"
         >
-          {venter ? "Sender …" : "Send inn"}
+          {venter ? (utkast.bildeUrl ? "Laster opp bilde …" : "Sender …") : "Send inn"}
         </button>
       </div>
+
+      {venter && utkast.bildeUrl && (
+        <p className="text-center text-sm text-slate-600">
+          Bildet lastes opp. Det kan ta noen sekunder, ikke lukk siden.
+        </p>
+      )}
     </div>
   );
 }

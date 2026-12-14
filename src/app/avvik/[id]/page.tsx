@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { STATUS_FORKLARING } from "../statuser";
 
 function storBokstav(tekst: string) {
   return tekst.charAt(0).toUpperCase() + tekst.slice(1);
@@ -50,6 +51,12 @@ export default async function AvvikDetaljer({ params }: { params: Promise<{ id: 
                 {storBokstav(r.status)}
             </span>
         </div>
+
+        {STATUS_FORKLARING[r.status] && (
+            <p className="rounded bg-slate-50 px-3 py-2 text-sm text-slate-600">
+                {storBokstav(r.status)}: {STATUS_FORKLARING[r.status]}
+            </p>
+        )}
 
         <dl className="grid grid-cols-1 gap-y-2 text-sm">
             <dt className="text-slate-500">Type</dt>

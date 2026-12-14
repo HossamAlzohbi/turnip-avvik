@@ -33,6 +33,8 @@ export default function Sok({ valgt }: { valgt: Valgt }) {
         defaultValue={valgt.sok ?? ""}
         onChange={(e) => sok(e.target.value)}
         placeholder="Søk i beskrivelse og sted"
+        autoComplete="off"
+        autoCorrect="off"
         className="mt-1 w-full rounded border bg-white px-3 py-2"
       />
     </label>

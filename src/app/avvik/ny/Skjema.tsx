@@ -18,6 +18,7 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
   const [utkast, setUtkast] = useState<AvvikUtkast | null>(null);
   const [lokalFeil, setLokalFeil] = useState<string | null>(null);
   const [skjulServerFeil, setSkjulServerFeil] = useState(false);
+  const [utenNavn, setUtenNavn] = useState(false);
 
   // Hvis lagringen feiler, vis skjemaet igjen med feilmeldingen.
   useEffect(() => {
@@ -27,6 +28,13 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
   useEffect(() => {
     setSkjulServerFeil(false);
   }, [state]);
+
+  // Lenken til bildet i forhåndsvisningen ryddes når den ikke trengs lenger.
+  useEffect(() => {
+    return () => {
+      if (utkast?.bildeUrl) URL.revokeObjectURL(utkast.bildeUrl);
+    };
+  }, [utkast]);
 
   function visForhandsvisning() {
     const skjema = skjemaRef.current;
@@ -39,6 +47,7 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
     if (beskrivelse.length < 3) return setLokalFeil("Skriv kort hva som skjedde.");
 
     setLokalFeil(null);
+    const bilde = data.get("bilde");
     setUtkast({
       navn: data.get("uten_navn") === "on" ? "Anonym" : navn,
       dato,
@@ -47,6 +56,8 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
       beskrivelse,
       sted: String(data.get("sted") ?? "").trim(),
       alvorlighetsgrad: String(data.get("alvorlighetsgrad") ?? ""),
+      bildeUrl:
+        bilde instanceof File && bilde.size > 0 ? URL.createObjectURL(bilde) : null,
     });
   }
 
@@ -67,8 +78,9 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
       <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-3">
         <label className="block">
           <span className="text-sm font-medium">Registrert av</span>
+          {/* Når «Del uten navn» er valgt, vises ikke navnet i feltet heller. */}
           <input
-            value={navn}
+            value={utenNavn ? "Anonym" : navn}
             readOnly
             className="mt-1 w-full rounded border bg-slate-100 px-3 py-2"
           />
@@ -83,10 +95,23 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
         </label>
       </div>
 
-      <label className="flex items-center gap-2 rounded border bg-white px-3 py-3">
-        <input type="checkbox" name="uten_navn" className="h-5 w-5" />
-        Del uten navn
-      </label>
+      <div className="rounded border bg-white px-3 py-3">
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            name="uten_navn"
+            checked={utenNavn}
+            onChange={(e) => setUtenNavn(e.target.checked)}
+            className="h-5 w-5"
+          />
+          Del uten navn
+        </label>
+        <p className="mt-1 text-xs text-slate-500">
+          {utenNavn
+            ? "Navnet ditt vises ikke i appen. I lista står det «Anonym», og lederen ser ikke hvem som registrerte avviket."
+            : "Huk av hvis du ikke vil at navnet ditt skal vises i lista."}
+        </p>
+      </div>
       
       <label className="block">
         <span className="text-sm font-medium">Prosjekt</span>
@@ -149,8 +174,14 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
 
       <label className="block">
         <span className="text-sm font-medium">Hvor skjedde det?</span>
-        <input name="sted" placeholder="F.eks. 2. etasje, bad i leilighet 204"
-          className="mt-1 w-full rounded border px-3 py-2"/>
+        {/* autoComplete av: Safari foreslo hjemmeadressen til brukeren her. */}
+        <input
+          name="sted"
+          placeholder="F.eks. 2. etasje, bad i leilighet 204"
+          autoComplete="off"
+          autoCorrect="off"
+          className="mt-1 w-full rounded border px-3 py-2"
+        />
       </label>
 
       <BildeVelger />
