@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server"; 
 import Filter from "./Filter";
 import Sok from "./Sok";
+import { STATUS_FORKLARING } from "./statuser";
 
 // Lista over avvik.
 export default async function AvvikListe({
@@ -21,7 +22,7 @@ export default async function AvvikListe({
   const supabase = await createClient();
   const { data: registreringer, error } = await supabase
     .from("registreringer")
-    .select("id, beskrivelse, opprettet, status, sted, alvorlighetsgrad, type, uten_navn, profiler(navn), sist_endret, bilde_url")
+    .select("id, beskrivelse, opprettet, status, sted, alvorlighetsgrad, type, uten_navn, profiler(navn), prosjekter(navn), sist_endret, bilde_url")
     .order("opprettet", { ascending: false }); // nyeste øverst
 
   // Bildene ligger i en privat bøtte, så vi lager signerte lenker som
@@ -62,6 +63,20 @@ export default async function AvvikListe({
       <Sok valgt={filter} />
       <Filter valgt={filter} />
 
+      <details className="rounded border bg-white px-3 py-2 text-sm">
+        <summary className="cursor-pointer font-medium">Hva betyr statusene?</summary>
+        <dl className="mt-2 space-y-1">
+          {Object.entries(STATUS_FORKLARING).map(([status, forklaring]) => (
+            <div key={status}>
+              <dt className="inline font-medium">
+                {status.charAt(0).toUpperCase() + status.slice(1)}:
+              </dt>{" "}
+              <dd className="inline text-slate-600">{forklaring}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+
       {error ? (
         <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-800">
           Kunne ikke hente avvik: {error.message}
@@ -81,6 +96,8 @@ export default async function AvvikListe({
                 <p className="text-sm text-slate-500 break-words">
                   {new Date(r.opprettet).toLocaleDateString("nb-NO")}
                   {` · ${r.type === "erfaring" ? "Erfaring" : "Avvik"}`}
+                  {(r.prosjekter as unknown as { navn: string } | null)?.navn &&
+                    ` · ${(r.prosjekter as unknown as { navn: string }).navn}`}
                   {` · ${
                     r.uten_navn
                       ? "Anonym"
