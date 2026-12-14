@@ -85,9 +85,15 @@ export default function Forhandsvisning({
           disabled={venter}
           className="w-full rounded bg-slate-900 px-4 py-3 font-medium text-white disabled:opacity-50"
         >
-          {venter ? "Sender …" : "Send inn"}
+          {venter ? (utkast.bildeUrl ? "Laster opp bilde …" : "Sender …") : "Send inn"}
         </button>
       </div>
+
+      {venter && utkast.bildeUrl && (
+        <p className="text-center text-sm text-slate-600">
+          Bildet lastes opp. Det kan ta noen sekunder, ikke lukk siden.
+        </p>
+      )}
     </div>
   );
 }
