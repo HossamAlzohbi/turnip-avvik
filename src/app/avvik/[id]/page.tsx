@@ -63,7 +63,11 @@ export default async function AvvikDetaljer({ params }: { params: Promise<{ id: 
             <dd>{erErfaring ? "Erfaring" : "Avvik"}</dd>
 
             <dt className="text-slate-500">Alvorlighetsgrad</dt>
-            <dd>{r.alvorlighetsgrad ?? "Ikke satt"}</dd>
+            <dd>
+              {r.alvorlighetsgrad
+                ? r.alvorlighetsgrad.charAt(0).toUpperCase() + r.alvorlighetsgrad.slice(1)
+                : "Ikke satt"}
+            </dd>
 
             <dt className="text-slate-500">Dato</dt>
             <dd>{new Date(r.opprettet).toLocaleDateString("nb-NO")}</dd>
