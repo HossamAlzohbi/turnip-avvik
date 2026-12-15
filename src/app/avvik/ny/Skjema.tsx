@@ -19,6 +19,9 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
   const [lokalFeil, setLokalFeil] = useState<string | null>(null);
   const [skjulServerFeil, setSkjulServerFeil] = useState(false);
   const [utenNavn, setUtenNavn] = useState(false);
+  // Avvik og erfaring deler skjema, men får egne tekster (fra leveransetesten).
+  const [type, setType] = useState<"avvik" | "erfaring">("avvik");
+  const erfaring = type === "erfaring";
 
   // Hvis lagringen feiler, vis skjemaet igjen med feilmeldingen.
   useEffect(() => {
@@ -44,7 +47,8 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
     const beskrivelse = String(data.get("beskrivelse") ?? "").trim();
 
     if (!prosjektId) return setLokalFeil("Velg et prosjekt.");
-    if (beskrivelse.length < 3) return setLokalFeil("Skriv kort hva som skjedde.");
+    if (beskrivelse.length < 3)
+      return setLokalFeil(erfaring ? "Skriv kort hva som fungerte." : "Skriv kort hva som skjedde.");
 
     setLokalFeil(null);
     const bilde = data.get("bilde");
@@ -65,6 +69,7 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
 
   return (
     <>
+    <h1 className="text-2xl font-semibold">{erfaring ? "Ny erfaring" : "Nytt avvik"}</h1>
     <form
       ref={skjemaRef}
       action={action}
@@ -138,16 +143,32 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
         </p>
         <div className="mt-1 flex gap-3">
           <label className="flex flex-1 items-center gap-2 rounded border bg-white px-3 py-3">
-            <input type="radio" name="type" value="avvik" defaultChecked className="h-5 w-5" />
+            <input
+              type="radio"
+              name="type"
+              value="avvik"
+              checked={!erfaring}
+              onChange={() => setType("avvik")}
+              className="h-5 w-5"
+            />
             Avvik
           </label>
           <label className="flex flex-1 items-center gap-2 rounded border bg-white px-3 py-3">
-            <input type="radio" name="type" value="erfaring" className="h-5 w-5" />
+            <input
+              type="radio"
+              name="type"
+              value="erfaring"
+              checked={erfaring}
+              onChange={() => setType("erfaring")}
+              className="h-5 w-5"
+            />
             Erfaring
           </label>
         </div>
       </fieldset>
 
+      {/* Alvorlighetsgrad gjelder bare avvik, ikke erfaringer. */}
+      {!erfaring && (
       <label className="block">
         <span className="text-sm font-medium">Alvorlighetsgrad</span>
         <select
@@ -161,13 +182,18 @@ export default function Skjema({ prosjekter, navn }: { prosjekter: Prosjekt[]; n
           <option value="alvorlig">Alvorlig</option>
         </select>
       </label>
+      )}
 
       <label className="block">
-        <span className="text-sm font-medium">Hva skjedde?</span>
+        <span className="text-sm font-medium">{erfaring ? "Hva fungerte?" : "Hva skjedde?"}</span>
         <textarea
           name="beskrivelse"
           rows={4} 
-          placeholder="Hva gikk galt, og hvorfor? F.eks. vindu satt inn feil vei fordi tegningen var gammel"
+          placeholder={
+            erfaring
+              ? "Hva fungerte, og hvorfor? F.eks. sjekkliste ved overlevering gjorde at vi fant alle mangler"
+              : "Hva er feil, eller hva kan gå galt? F.eks. vindu satt inn feil vei fordi tegningen var gammel"
+          }
           className="mt-1 w-full rounded border px-3 py-2"
         />
       </label>

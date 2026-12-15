@@ -20,6 +20,16 @@ export default async function AvvikListe({
   const filter = { type, alvorlighetsgrad, status, sok };
 
   const supabase = await createClient();
+
+  // Ledere får en lenke til ledersiden.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: profil } = user
+    ? await supabase.from("profiler").select("rolle").eq("id", user.id).single()
+    : { data: null };
+  const erLeder = profil?.rolle === "leder";
+
   const { data: registreringer, error } = await supabase
     .from("registreringer")
     .select("id, beskrivelse, opprettet, status, sted, alvorlighetsgrad, type, uten_navn, profiler(navn), prosjekter(navn), sist_endret, bilde_url")
@@ -51,6 +61,15 @@ export default async function AvvikListe({
           Nytt avvik
         </Link>
       </div>
+
+      {erLeder && (
+        <Link
+          href="/leder"
+          className="block rounded border bg-white px-3 py-3 text-center font-medium"
+        >
+          Til ledersiden: endre status på avvik
+        </Link>
+      )}
 
       {lagret && (
         <p className="rounded bg-green-50 px-3 py-2 text-sm text-green-800">

@@ -26,21 +26,26 @@ export default function Forhandsvisning({
   onEndre: () => void;
   onSendInn: () => void;
 }) {
+  const erfaring = utkast.type === "erfaring";
   const rader: [string, string][] = [
     ["Registrert av", utkast.navn || "–"],
     ["Dato", utkast.dato || "–"],
     ["Prosjekt", utkast.prosjekt || "–"],
-    ["Type", utkast.type === "erfaring" ? "Erfaring" : "Avvik"],
-    [
+    ["Type", erfaring ? "Erfaring" : "Avvik"],
+  ];
+  // Erfaringer har ikke alvorlighetsgrad.
+  if (!erfaring)
+    rader.push([
       "Alvorlighetsgrad",
       utkast.alvorlighetsgrad
         ? utkast.alvorlighetsgrad.charAt(0).toUpperCase() +
           utkast.alvorlighetsgrad.slice(1)
         : "–",
-    ],
-    ["Hva skjedde?", utkast.beskrivelse],
+    ]);
+  rader.push(
+    [erfaring ? "Hva fungerte?" : "Hva skjedde?", utkast.beskrivelse],
     ["Hvor skjedde det?", utkast.sted || "–"],
-  ];
+  );
 
   return (
     <div className="space-y-4">

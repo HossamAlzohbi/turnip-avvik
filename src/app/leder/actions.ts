@@ -24,8 +24,11 @@ export async function endreStatus(formData: FormData) {
   if (!id) return;
   if (!STATUSER.includes(status as (typeof STATUSER)[number])) return;
 
-  await supabase.from("registreringer").update({ status }).eq("id", id);
+  const { error } = await supabase.from("registreringer").update({ status }).eq("id", id);
 
   revalidatePath("/leder");
   revalidatePath("/avvik");
+
+  // Lederen får en bekreftelse (eller feilmelding) øverst på siden.
+  redirect(error ? "/leder?feil=1" : `/leder?lagret=${id}`);
 }
